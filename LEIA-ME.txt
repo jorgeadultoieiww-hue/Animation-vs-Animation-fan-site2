@@ -1,0 +1,57 @@
+========================================
+   SITE DE EXPLOSÕES - VERSÃO HTML
+========================================
+
+ARQUIVOS INCLUÍDOS:
+- index-standalone.html (site completo)
+- landscape.jpg (imagem da paisagem)
+
+========================================
+   COMO USAR
+========================================
+
+1. Baixe o arquivo "site-completo.tar.gz"
+
+2. Extraia os arquivos:
+   - No Windows: use 7-Zip ou WinRAR
+   - No Mac/Linux: clique duas vezes ou use o terminal
+
+3. Após extrair, você terá 2 arquivos:
+   - index-standalone.html
+   - landscape.jpg
+
+4. IMPORTANTE: Mantenha os dois arquivos na MESMA PASTA
+
+5. Abra o arquivo "index-standalone.html" no navegador
+   (duplo clique ou arrastar para o navegador)
+
+========================================
+   FUNCIONALIDADES
+========================================
+
+✓ Tela de carregamento "CREATING INTERFACE"
+✓ Cursor personalizado (mira vermelha)
+✓ Cenário da paisagem com efeito parallax
+✓ Clique para criar explosões de pedras!
+
+========================================
+   HOSPEDAR NA INTERNET
+========================================
+
+Você pode hospedar gratuitamente em:
+
+- Netlify Drop (netlify.com/drop)
+  → Arraste e solte os 2 arquivos
+
+- GitHub Pages
+  → Crie um repositório e faça upload
+
+- Vercel
+  → Importe os arquivos
+
+- Neocities
+  → Upload direto
+
+IMPORTANTE: Sempre faça upload dos 2 arquivos juntos!
+
+========================================

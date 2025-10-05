@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cenário Interativo - Explosões</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            background: #000;
+            cursor: none;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        #loadingScreen {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 1;
+            transition: opacity 0.5s;
+        }
+
+        #loadingScreen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-content {
+            text-align: center;
+        }
+
+        .loading-text {
+            color: #fff;
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(255, 50, 50, 0.5);
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .loading-dots {
+            display: inline-block;
+            width: 4rem;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+        }
+
+        .progress-container {
+            width: 60vw;
+            max-width: 28rem;
+            margin: 2rem auto 0;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #262626;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, #dc2626, #ef4444);
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+            transition: width 0.1s linear;
+        }
+
+        .progress-percent {
+            color: #ef4444;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            text-align: right;
+            text-shadow: 0 0 10px rgba(255, 50, 50, 0.3);
+        }
+
+        #landscapeScene {
+            position: fixed;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+
+        #landscapeScene.visible {
+            opacity: 1;
+        }
+
+        .landscape-wrapper {
+            position: absolute;
+            inset: 0;
+            transform: scale(0.95);
+            transition: transform 1s ease-out;
+        }
+
+        #landscapeScene.visible .landscape-wrapper {
+            transform: scale(1);
+        }
+
+        .landscape-bg {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            transition: transform 0.3s ease-out;
+        }
+
+        .landscape-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(30, 58, 138, 0.1), transparent, rgba(30, 64, 175, 0.2));
+            transition: transform 0.4s ease-out;
+        }
+
+        .landscape-gradient {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.2), transparent);
+        }
+
+        .bottom-gradient {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 8rem;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.1), transparent);
+            pointer-events: none;
+        }
+
+        #cursor {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+        }
+
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 2px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen">
+        <div class="loading-content">
+            <h1 class="loading-text">
+                CREATING INTERFACE<span class="loading-dots" id="dots"></span>
+            </h1>
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-percent" id="progressPercent">0%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Landscape Scene -->
+    <div id="landscapeScene">
+        <div class="landscape-wrapper">
+            <div class="landscape-bg" id="landscapeBg"></div>
+            <div class="landscape-overlay" id="landscapeOverlay"></div>
+            <div class="landscape-gradient"></div>
+        </div>
+        <div class="bottom-gradient"></div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div id="cursor">
+        <svg width="40" height="40" viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="10" fill="none" stroke="hsl(0, 85%, 55%)" stroke-width="2"/>
+            <circle cx="20" cy="20" r="2" fill="hsl(0, 85%, 55%)"/>
+            <line x1="20" y1="2" x2="20" y2="8" stroke="hsl(0, 85%, 55%)" stroke-width="2"/>
+            <line x1="20" y1="32" x2="20" y2="38" stroke="hsl(0, 85%, 55%)" stroke-width="2"/>
+            <line x1="2" y1="20" x2="8" y2="20" stroke="hsl(0, 85%, 55%)" stroke-width="2"/>
+            <line x1="32" y1="20" x2="38" y2="20" stroke="hsl(0, 85%, 55%)" stroke-width="2"/>
+        </svg>
+    </div>
+
+    <script>
+        // Coloque a imagem "landscape.jpg" na mesma pasta que este arquivo HTML
+        const LANDSCAPE_IMAGE_URL = './landscape.jpg';
+
+        // Estado
+        let particles = [];
+        let nextParticleId = 0;
+        let mouseX = 0;
+        let mouseY = 0;
+
+        // Elementos
+        const loadingScreen = document.getElementById('loadingScreen');
+        const landscapeScene = document.getElementById('landscapeScene');
+        const cursor = document.getElementById('cursor');
+        const progressFill = document.getElementById('progressFill');
+        const progressPercent = document.getElementById('progressPercent');
+        const dots = document.getElementById('dots');
+        const landscapeBg = document.getElementById('landscapeBg');
+        const landscapeOverlay = document.getElementById('landscapeOverlay');
+
+        // Configurar imagem de fundo
+        landscapeBg.style.backgroundImage = `url(${LANDSCAPE_IMAGE_URL})`;
+
+        // Animação dos pontos
+        let dotCount = 0;
+        setInterval(() => {
+            dotCount = (dotCount + 1) % 4;
+            dots.textContent = '.'.repeat(dotCount);
+        }, 500);
+
+        // Barra de progresso
+        let progress = 0;
+        const loadingDuration = 4000;
+        const progressInterval = setInterval(() => {
+            progress += (100 / (loadingDuration / 50));
+            if (progress >= 100) {
+                progress = 100;
+                clearInterval(progressInterval);
+                setTimeout(() => {
+                    loadingScreen.classList.add('hidden');
+                    landscapeScene.classList.add('visible');
+                }, 500);
+            }
+            progressFill.style.width = `${progress}%`;
+            progressPercent.textContent = `${Math.round(progress)}%`;
+        }, 50);
+
+        // Movimento do cursor
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            cursor.style.left = `${mouseX}px`;
+            cursor.style.top = `${mouseY}px`;
+
+            // Parallax
+            const x = (e.clientX / window.innerWidth - 0.5) * 20;
+            const y = (e.clientY / window.innerHeight - 0.5) * 20;
+            landscapeBg.style.transform = `translate(${x * 0.5}px, ${y * 0.5}px)`;
+            landscapeOverlay.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
+        });
+
+        // Criar explosão
+        function createExplosion(x, y) {
+            const particleCount = 15 + Math.random() * 10;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.5;
+                const speed = 3 + Math.random() * 5;
+                
+                const particle = {
+                    id: nextParticleId++,
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2,
+                    size: 4 + Math.random() * 8,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 20,
+                    element: null
+                };
+
+                // Criar elemento DOM
+                const el = document.createElement('div');
+                el.className = 'particle';
+                el.style.width = `${particle.size}px`;
+                el.style.height = `${particle.size}px`;
+                el.style.left = `${particle.x}px`;
+                el.style.top = `${particle.y}px`;
+                
+                const hue1 = 25 + Math.random() * 10;
+                const sat1 = 40 + Math.random() * 20;
+                const light1 = 30 + Math.random() * 15;
+                const hue2 = 20 + Math.random() * 10;
+                const sat2 = 50 + Math.random() * 20;
+                const light2 = 25 + Math.random() * 10;
+                
+                el.style.background = `linear-gradient(135deg, 
+                    hsl(${hue1}, ${sat1}%, ${light1}%),
+                    hsl(${hue2}, ${sat2}%, ${light2}%)
+                )`;
+                el.style.transform = `translate(-50%, -50%) rotate(${particle.rotation}deg)`;
+                
+                document.body.appendChild(el);
+                particle.element = el;
+                particles.push(particle);
+            }
+        }
+
+        // Animação de partículas
+        function animateParticles() {
+            particles = particles.filter(particle => {
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+                particle.vy += 0.3; // gravidade
+                particle.rotation += particle.rotationSpeed;
+
+                if (particle.y > window.innerHeight + 100) {
+                    particle.element.remove();
+                    return false;
+                }
+
+                particle.element.style.left = `${particle.x}px`;
+                particle.element.style.top = `${particle.y}px`;
+                particle.element.style.transform = `translate(-50%, -50%) rotate(${particle.rotation}deg)`;
+                
+                return true;
+            });
+
+            requestAnimationFrame(animateParticles);
+        }
+
+        animateParticles();
+
+        // Clique para explosão
+        document.addEventListener('click', (e) => {
+            createExplosion(e.clientX, e.clientY);
+        });
+    </script>
+</body>
+</html>
